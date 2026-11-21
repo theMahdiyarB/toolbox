@@ -127,4 +127,8 @@ Playwright + Chromium are available. Typical: serve with `python3 -m http.server
 
 ## 14. Working with the owner
 
-Present changed files at the end of each reply and say what was done and what remains. Prefer exact, minimal replacements. If a feature is flaky, propose removing it. Say plainly when something could not be verified (e.g. live external APIs are untestable from the sandbox).
+Developer: Mahdiyar (Iran). Present changed files at the end of each reply and say what was done and what remains. Prefer exact, minimal replacements. If a feature is flaky, propose removing it. Say plainly when something could not be verified (e.g. live external APIs are untestable from the sandbox).
+
+
+## UX layer (v11.2)
+A self-contained block at the end of `<body>` in `index.html` (`<style id="tb-ux-css">` + one `<script>`) implements: 5-slot mobile bottom bar + bottom sheets, scroll-spy + chip bar, section collapse (first 8 cards, `data-tbx`/`data-collapsed`), search normalisation (`window.tbNorm`, `String.prototype.tbl`, defined in a tiny `<head>` script because search code uses it early), `window.tbVis(card)` (visibility helper used by flyout and category sync), update bar (`window.tbUpdateBar`, called from the SW `SW_UPDATED` handler), PDF hand-off row (`TBX.handoffRow`, called from `saved()`), Ctrl+V paste, offline pill/progress, digits setting (`tb-digits`). Edit `index.html` directly; bump the cache version in `sw.js` after changes.

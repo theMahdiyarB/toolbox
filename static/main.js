@@ -2245,7 +2245,7 @@
               e ? 0 : 200,
             ));
           var n = s("#siteSearch");
-          (n && n.blur(), d && d.focus && !e && d.focus());
+          (n && n.blur(), d && d.focus && !e && d !== n && d.focus());
         }
       }
       function E(e) {
