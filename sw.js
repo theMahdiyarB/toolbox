@@ -6,7 +6,7 @@
 //    - External/opaque requests: Network-only (skip)
 // ============================================================
 
-const CACHE_VERSION = 'toolbox-v11.3';
+const CACHE_VERSION = 'toolbox-v11.5';
 const CACHE_SHELL   = CACHE_VERSION + '-shell';
 const CACHE_ASSETS  = CACHE_VERSION + '-assets';
 
@@ -26,6 +26,7 @@ const SHELL_URLS = [
   '/static/icon-512.png',
   '/static/Vazirmatn-VF.ttf',
   '/static/constitution.json',
+  '/static/constitution-us.json',
   '/static/lib/jsQR.min.js',
   '/static/lib/qr-code-styling.js',
   '/static/lib/browser-image-compression.js',

@@ -267,6 +267,32 @@ def translate_chain(text, frm, to):
             return out, 'Lingva'
     except Exception as e:
         errs.append(f'Lingva: {e}')
+    # MyMemory: works from Iranian IPs when Google/Lingva are blocked or rate-limited (500-char limit per request)
+    try:
+        import re as _re
+        parts, cur = [], ''
+        for sent in _re.split(r'(?<=[.!?؟\n])\s+', text):
+            while len(sent) > 450:
+                parts.append(sent[:450]); sent = sent[450:]
+            if len(cur) + len(sent) + 1 > 450 and cur:
+                parts.append(cur); cur = sent
+            else:
+                cur = (cur + ' ' + sent).strip()
+        if cur:
+            parts.append(cur)
+        pair = quote(('Autodetect' if frm in ('auto', '') else frm) + '|' + to, safe='')
+        outs = []
+        for part in parts:
+            st, b = api_fetch(f'https://api.mymemory.translated.net/get?q={quote(part, safe="")}&langpair={pair}')
+            j = json.loads(b)
+            t = (j.get('responseData') or {}).get('translatedText')
+            if st != 200 or not t or str(j.get('responseStatus')) != '200':
+                raise RuntimeError(str(j.get('responseDetails') or 'MyMemory: empty'))
+            outs.append(t)
+        if outs:
+            return ' '.join(outs), 'MyMemory'
+    except Exception as e:
+        errs.append(f'MyMemory: {e}')
     raise RuntimeError('; '.join(errs) or 'no translation')
 
 

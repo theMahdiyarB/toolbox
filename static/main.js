@@ -1995,7 +1995,7 @@
               .querySelectorAll('.link-card[onclick*="showTool("]')
               .forEach(function (t) {
                 var a = w(t.getAttribute("onclick"));
-                if (a) {
+                if (a && (!window.tbVis || window.tbVis(t))) {
                   var n = t.querySelector(".link-card__name"),
                     o = t.querySelector(".link-card__desc"),
                     i = t.closest(".section"),
