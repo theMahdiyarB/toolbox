@@ -1964,19 +1964,7 @@
       var e = /#[0-9a-f]{6}/i.exec(t || "");
       return e && e[0];
     }
-    function z(t) {
-      return String(t || "")
-        .toLowerCase()
-        .replace(/[۰-۹]/g, function (t) {
-          return t.charCodeAt(0) - 1776;
-        })
-        .replace(/[٠-٩]/g, function (t) {
-          return t.charCodeAt(0) - 1632;
-        })
-        .replace(/ي/g, "ی")
-        .replace(/ك/g, "ک")
-        .replace(/[‌ً-ٟ]/g, "");
-    }
+
     function D() {
       try {
         return JSON.parse(n("tb-rq") || "[]");
@@ -1984,42 +1972,11 @@
         return [];
       }
     }
-    function W() {
-      if (!O && window.showTool) {
-        var e,
-          a = s(".hero-search-bar"),
-          n = a && a.getBoundingClientRect(),
-          r =
-            ((e = []),
-            t
-              .querySelectorAll('.link-card[onclick*="showTool("]')
-              .forEach(function (t) {
-                var a = w(t.getAttribute("onclick"));
-                if (a && (!window.tbVis || window.tbVis(t))) {
-                  var n = t.querySelector(".link-card__name"),
-                    o = t.querySelector(".link-card__desc"),
-                    i = t.closest(".section"),
-                    r = i && i.querySelector(".section__title"),
-                    s = r
-                      ? r.textContent
-                          .replace(/[^؀-ۿA-Za-z0-9 ]/g, "")
-                          .replace(/- کاملاً آفلاین/, "")
-                          .trim()
-                      : "ابزارها",
-                    c = n ? n.textContent.trim() : a,
-                    l = o ? o.textContent.trim() : "";
-                  e.push({
-                    id: a,
-                    name: c,
-                    desc: l,
-                    cat: s,
-                    h: z(c + " " + l + " " + (t.dataset.kw || "")),
-                    n: z(c),
-                  });
-                }
-              }),
-            e),
-          d = t.activeElement,
+
+    function W(trigger) {
+      if (!O && window.showTool && window.tbSearch) {
+        var n = s(".hero-search-bar")?.getBoundingClientRect(),
+          d = trigger || t.activeElement,
           p = c("div");
         ((p.id = "tb-sv"),
           (p.innerHTML =
@@ -2027,7 +1984,7 @@
             l("arrow_forward") +
             '</button><input class="sv-input" type="search" placeholder="جستجو در ابزارها…" autocomplete="off" spellcheck="false" aria-label="جستجو"><button type="button" class="ib" data-sv="clear" aria-label="پاک کردن" hidden>' +
             l("close") +
-            '</button></div><div class="sv-body" role="listbox"></div></div>'),
+            '</button></div><div class="sv-body" id="tb-search-results"></div></div>'),
           t.body.appendChild(p),
           (O = p));
         var m = p.firstChild,
@@ -2062,14 +2019,14 @@
             { duration: 420, easing: "cubic-bezier(.05,.7,.1,1)" },
           );
         }
-        var y = -1;
+        var results = [];
         ((p.__close = x),
           t.addEventListener("keydown", E, !0),
           f.addEventListener("input", _),
           p.addEventListener("click", function (t) {
             var e = t.target;
             if (e === p) return x();
-            var a = e.closest("[data-sv],[data-id],[data-q]");
+            var a = e.closest("[data-sv],[data-id],[data-q],[data-result]");
             a &&
               ("close" === a.dataset.sv
                 ? x()
@@ -2077,7 +2034,9 @@
                   ? ((f.value = ""), _(), f.focus())
                   : "wipe" === a.dataset.sv
                     ? (i("tb-rq"), _())
-                    : a.dataset.id
+                    : a.dataset.result !== undefined
+                      ? k(results[Number(a.dataset.result)])
+                      : a.dataset.id
                       ? k(a.dataset.id)
                       : a.dataset.q &&
                         ((f.value = a.dataset.q), _(), f.focus()));
@@ -2088,89 +2047,43 @@
           }, 30));
       }
       function _() {
-        var t = z(f.value).trim();
-        if (((b.hidden = !t), (y = -1), t)) {
-          var e = t.split(/\s+/),
-            a = r
-              .filter(function (t) {
-                return e.every(function (e) {
-                  return t.h.indexOf(e) > -1;
-                });
-              })
-              .sort(function (t, a) {
-                return (
-                  (0 === t.n.indexOf(e[0]) ? 0 : 1) -
-                    (0 === a.n.indexOf(e[0]) ? 0 : 1) ||
-                  t.n.indexOf(e[0]) - a.n.indexOf(e[0])
-                );
-              })
-              .slice(0, 40);
-          if (!a.length)
-            return (
-              (h.innerHTML =
-                '<div class="sv-empty">' +
-                l("search", "x") +
-                "<p>نتیجه‌ای برای «" +
-                f.value.replace(/</g, "&lt;") +
-                "» پیدا نشد</p></div>"),
-              void s(".sv-empty .ms", h).style.setProperty("--ms", "3rem")
-            );
-          var n = {},
-            o = [];
-          (a.forEach(function (t) {
-            (n[t.cat] = n[t.cat] || (o.push(t.cat), [])).push(t);
-          }),
-            (h.innerHTML = o
-              .map(function (t) {
-                return (
-                  '<div class="sv-h">' +
-                  t +
-                  "</div>" +
-                  n[t]
-                    .map(function (t) {
-                      return (
-                        (t.nameH = (function (t, e) {
-                          var a = t.replace(/[&<>]/g, function (t) {
-                            return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[
-                              t
-                            ];
-                          });
-                          return (
-                            e.forEach(function (e) {
-                              if (!(e.length < 1)) {
-                                var n = z(t).indexOf(e);
-                                n > -1 &&
-                                  z(t).length === t.length &&
-                                  (a =
-                                    t.slice(0, n) +
-                                    "" +
-                                    t.slice(n, n + e.length) +
-                                    "" +
-                                    t.slice(n + e.length));
-                              }
-                            }),
-                            a
-                              .replace(/\u0001/g, "<mark>")
-                              .replace(/\u0002/g, "</mark>")
-                          );
-                        })(t.name, e)),
-                        '<button type="button" class="sv-item" role="option" data-id="' +
-                          (a = t).id +
-                          '"><span class="sv-ico">' +
-                          l(u[a.id] || "build") +
-                          '</span><span class="sv-t"><b>' +
-                          a.nameH +
-                          "</b><small>" +
-                          a.desc +
-                          "</small></span></button>"
-                      );
-                      var a;
-                    })
-                    .join("")
-                );
-              })
-              .join("")));
+        var query = f.value.trim();
+        b.hidden = !query;
+        results = [];
+        if (query) {
+          const matches = window.tbSearch.find(query);
+          results = (matches.length ? matches : window.tbSearch.suggest(query)).slice(0,40);
+          h.replaceChildren();
+          if (!matches.length) {
+            const empty = t.createElement('p');
+            empty.className = 'sv-empty';
+            empty.setAttribute('role','status');
+            empty.textContent = 'نتیجه‌ای برای این جستجو پیدا نشد.';
+            h.appendChild(empty);
+            if (results.length) {
+              const title = t.createElement('div');
+              title.className = 'sv-h';
+              title.textContent = 'منظورتان این بود؟';
+              h.appendChild(title);
+            }
+          }
+          results.forEach((row,index)=>{
+            const button=t.createElement('button'), title=t.createElement('b'), detail=t.createElement('small');
+            button.type='button';
+            button.className='sv-item';
+            button.dataset.result=String(index);
+            button.innerHTML='<span class="sv-ico">'+l(u[row.id]||'build')+'</span><span class="sv-t"></span>';
+            title.textContent=row.name;
+            const availability = row.id && window.tbAvailability?.(row.id);
+            detail.textContent=[row.desc,availability && availability.kind!=='local' ? availability.label : ''].filter(Boolean).join(' · ');
+            button.lastElementChild.append(title,detail);
+            h.appendChild(button);
+          });
         } else {
+          const r = ["calc","imgtool","pdftool","qr","unitconv","jcal","dateconv","bgremove"].map(id=>{
+            const card=t.querySelector('#home .link-card[onclick*="\''+id+'\'"]');
+            return {id,name:card?.querySelector('.link-card__name')?.textContent.trim() || id};
+          });
           var i = D(),
             c = [
               "calc",
@@ -2230,7 +2143,11 @@
           });
           (a.unshift(e), o("tb-rq", JSON.stringify(a.slice(0, 8))));
         }
-        (x(!0), window.showTool(t));
+        if (!t) return;
+        window.tbNavigateFromOverlay?.();
+        x(true);
+        if (typeof t === 'string') window.showTool(t);
+        else window.tbSearch.open(t);
       }
       function x(e) {
         if (O) {
@@ -2245,33 +2162,41 @@
               e ? 0 : 200,
             ));
           var n = s("#siteSearch");
-          (n && n.blur(), d && d.focus && !e && d !== n && d.focus());
+                    if (!e && d?.isConnected) {
+            d.dataset.tbRestoreFocus = '';
+            d.focus();
+            delete d.dataset.tbRestoreFocus;
+          }
         }
       }
       function E(e) {
-        if ("Escape" === e.key) return (e.stopPropagation(), void x());
-        var a = [].slice.call(h.querySelectorAll(".sv-item[data-id]"));
-        if ("ArrowDown" === e.key || "ArrowUp" === e.key) {
-          if (!a.length) return;
-          (e.preventDefault(),
-            (y = (y + ("ArrowDown" === e.key ? 1 : -1) + a.length) % a.length),
-            a.forEach(function (t, e) {
-              t.classList.toggle("sel", e === y);
-            }),
-            a[y].scrollIntoView({ block: "nearest" }));
-        } else if ("Enter" === e.key && t.activeElement === f) {
-          var n = a[y < 0 ? 0 : y];
-          n && (e.preventDefault(), k(n.dataset.id));
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          x();
+          return;
+        }
+        window.tbKeepDialogFocus(e,m);
+        const buttons = [...h.querySelectorAll('.sv-item[data-result]')];
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && buttons.length) {
+          e.preventDefault();
+          const active=buttons.indexOf(t.activeElement), step=e.key==='ArrowDown'?1:-1;
+          const index=active<0?(step===1?0:buttons.length-1):(active+step+buttons.length)%buttons.length;
+          buttons[index].focus();
+        } else if (e.key === 'Enter' && t.activeElement === f && results[0]) {
+          e.preventDefault();
+          k(results[0]);
         }
       }
     }
     function H() {
+      window.tbOpenSearch = W;
       (!(function () {
         var a = window.showTool;
         if (a && t.startViewTransition && !a.__vt) {
           var n = function (n) {
             if (
-              (O && O.__close && O.__close(!0),
+              (O && O.__close && (window.tbNavigateFromOverlay?.(), O.__close(!0)),
               matchMedia("(prefers-reduced-motion: reduce)").matches)
             )
               return a.apply(this, arguments);
@@ -2449,7 +2374,9 @@
             t &&
               ["focus", "pointerdown"].forEach(function (e) {
                 t.addEventListener(e, function (t) {
-                  ("pointerdown" === e && t.preventDefault(), W());
+                  if (t.currentTarget.hasAttribute("data-tb-restore-focus")) return;
+                  if (e === "pointerdown") t.preventDefault();
+                  W(t.currentTarget);
                 });
               });
           }
