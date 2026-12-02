@@ -217,29 +217,6 @@
           const a = e.placeholder || e.title;
           a && e.setAttribute("aria-label", a);
         }),
-      t
-        .querySelectorAll(".tool-card:not([data-lazy]) .tool-title")
-        .forEach((t) => {
-          const e = t.nextElementSibling;
-          if (e && (e.classList.contains("tool-sub") || "P" === e.tagName))
-            return;
-          const a = (t.closest(".tool-card") || t.parentElement).querySelector(
-            ".tool-desc",
-          );
-          if (!a) return;
-          let o = a.textContent
-            .trim()
-            .split(/(?<=[.؟!])\s|\s*(?:کاربرد)/)[0]
-            .replace(/[.]$/, "");
-          if (
-            (o.length > 110 &&
-              (o = o.slice(0, 107).replace(/\s\S*$/, "") + "…"),
-            o.length > 12)
-          ) {
-            const e = n.createElement("div");
-            ((e.className = "tool-sub"), (e.textContent = o), t.after(e));
-          }
-        }),
       t.querySelectorAll(".data-row__val:not([data-copy])").forEach((t) => {
         ((t.dataset.copy = "1"), t.title || (t.title = "برای کپی کلیک کنید"));
       }),
