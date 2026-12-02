@@ -2300,28 +2300,31 @@
                 ((l = "ctb"),
                 (r.style.viewTransitionName = "tb-ct"),
                 p.push(r)),
-              (e.dataset.vt = l),
-              t
-                .startViewTransition(function () {
-                  if ((a.apply(d, u), "ct" === l)) {
-                    c.style.viewTransitionName = "";
-                    var t = s(".tool-card.active");
-                    t && ((t.style.viewTransitionName = "tb-ct"), p.push(t));
-                  } else if ("ctb" === l) {
-                    r.style.viewTransitionName = "";
-                    var e = s(".link-card[onclick*=\"'" + r.id + "'\"]");
-                    e &&
-                      ((e.style.viewTransitionName = "tb-ct"),
-                      p.push(e),
-                      e.scrollIntoView({ block: "center" }));
-                  }
-                })
-                .finished.finally(function () {
-                  (delete e.dataset.vt,
-                    p.forEach(function (t) {
-                      t.style.viewTransitionName = "";
-                    }));
-                }));
+              (e.dataset.vt = l));
+            const transition = t.startViewTransition(function () {
+              a.apply(d, u);
+              if ("ct" === l) {
+                c.style.viewTransitionName = "";
+                const active = s(".tool-card.active");
+                if (active) { active.style.viewTransitionName = "tb-ct"; p.push(active); }
+              } else if ("ctb" === l) {
+                r.style.viewTransitionName = "";
+                const card = s(".link-card[onclick*=\"'" + r.id + "'\"]");
+                if (card) {
+                  card.style.viewTransitionName = "tb-ct";
+                  p.push(card);
+                  card.scrollIntoView({ block: "center" });
+                }
+              }
+            });
+            transition.ready.catch(function (error) {
+              if (error.name !== "AbortError" && error.name !== "InvalidStateError") console.warn(error);
+            });
+            function cleanup() {
+              delete e.dataset.vt;
+              p.forEach(function (element) { element.style.viewTransitionName = ""; });
+            }
+            transition.finished.then(cleanup, function (error) { cleanup(); console.error(error); });
           };
           ((n.__vt = 1), (window.showTool = n));
         }

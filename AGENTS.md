@@ -5,7 +5,7 @@
 
 ## 1. What this is
 
-**جعبه‌ابزار آفلاین (Offline Toolbox)** — a Persian-first, RTL, installable PWA with ~137 small tools (calculators, text/dev utilities, file tools, Iranian-specific data tools, games). Live at https://mahdiyar.info. Version **11.6** (service-worker cache `toolbox-v11.6`). It also has a full **English UI** (runtime-translated).
+**جعبه‌ابزار آفلاین (Offline Toolbox)** — a Persian-first, RTL, installable PWA with ~137 small tools (calculators, text/dev utilities, file tools, Iranian-specific data tools, games). Live at https://mahdiyar.info. Version **11.7** (service-worker cache `toolbox-v11.7`). It also has a full **English UI** (runtime-translated).
 
 Hard product constraints (never violate):
 - **Offline-first.** The app shell and core tools work offline after the first visit. Large optional assets such as background-removal models, full poem texts, and metro PDFs are cached when first downloaded in the current cache version. Online tools require a connection.
@@ -22,7 +22,7 @@ Stack: static `index.html` + `static/{main.css,tools.css,icons.css,main.js}`; `s
 ```
 index.html            the whole app (~2.8 MB): markup, per-tool templates, scripts, translation dictionary
 iran.html             standalone page: Iranian internet resources (separate from the SPA)
-sw.js                 service worker (cache toolbox-v11.6, network-first app navigations)
+sw.js                 service worker (cache toolbox-v11.7, network-first app navigations)
 manifest.json         PWA manifest (relative URLs, maskable icon)
 scripts/              server-side: api_proxy.py, ai_service.py (TTS/OCR/STT), bale_bot.py, parse_logs.py, tests/
 static/lib/           vendored libs: math.js, function-plot, jsQR, qr-code-styling,

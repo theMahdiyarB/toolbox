@@ -7,7 +7,7 @@
 //    - External/opaque requests: Network-only (skip)
 // ============================================================
 
-const CACHE_VERSION = 'toolbox-v11.6';
+const CACHE_VERSION = 'toolbox-v11.7';
 const CACHE_SHELL   = CACHE_VERSION + '-shell';
 const CACHE_ASSETS  = CACHE_VERSION + '-assets';
 
@@ -23,7 +23,7 @@ const SHELL_URLS = [
   '/static/main.css?v=f4c40519',
   '/static/tools.css?v=b793e638',
   '/static/icons.css?v=0b4af54b',
-  '/static/main.js?v=9253c4ba',
+  '/static/main.js?v=b3c7b817',
   '/static/main.css',
   '/static/icons.css',
   '/static/main.js',
