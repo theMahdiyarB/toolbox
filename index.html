@@ -28071,7 +28071,7 @@ var FA9=function(n){return String(n).replace(/\d/g,function(c){return '۰۱۲۳�
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var RC=window.RAIL_CATS||{},CATS=Object.keys(RC).filter(function(k){return k!=='sec-share'});
 var hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
-window.TB_VERSION='11.4';var SHELL_N=43;
+window.TB_VERSION='11.6';var SHELL_N=87;
 
 /* ── search normalisation (length-preserving so highlighting still lines up) ── */
 window.tbNorm=function(s){return String(s).toLowerCase().replace(/[٠-٩]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1632+48)}).replace(/[۰-۹]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1776+48)}).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ةۀ]/g,'ه').replace(/[أإآ]/g,'ا').replace(/[‌‍]/g,' ')};

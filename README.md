@@ -4,7 +4,7 @@
 
 # 🧰 جعبه‌ابزار آفلاین
 
-**نسخه ۱۱.۰** · **۱۳۷ ابزار** کاربردی، سبک و آفلاین، با رابط **فارسی و انگلیسی**، قابل نصب روی موبایل و دسکتاپ.
+**نسخه ۱۱.۶** · **۱۳۷ ابزار** کاربردی، سبک و آفلاین، با رابط **فارسی و انگلیسی**، قابل نصب روی موبایل و دسکتاپ.
 
 🌐 **پیاده‌سازی‌شده:** [mahdiyar.info](https://mahdiyar.info/)
 
@@ -12,7 +12,7 @@
 
 ## ✨ ویژگی‌ها
 
-- **آفلاین** - Service Worker تمام فایل‌ها (به‌جز ابزارهای آنلاین) را در اولین بازدید کش می‌کند؛ پس از آن بدون اینترنت کار می‌کند.
+- **آفلاین** - Service Worker در اولین بازدید، رابط و داده‌های ابزارهای اصلی را کش می‌کند. فایل‌های حجیم مثل مدل‌های حذف پس‌زمینه، متن اشعار و PDF نقشه‌های مترو پس از نخستین بارگیری آنلاین در نسخهٔ فعلی کش، آفلاین در دسترس‌اند.
 - **دو زبانه (فارسی / English)** - دکمهٔ زبان در نوار بالای صفحه (**EN** / **FA**). انتخاب شما ذخیره می‌شود و جهت صفحه (RTL/LTR) پیش از اولین رسم تنظیم می‌شود. بیش از ۸٬۲۰۰ عبارت ترجمه شده و در حالت انگلیسی هیچ متن فارسی‌ای در رابط باقی نمی‌ماند (ارقام و نشانه‌ها هم لاتین می‌شوند).
 - **قابل نصب (PWA)** - به صفحه اصلی اندروید/iOS اضافه می‌شود یا به‌عنوان اپ دسکتاپ نصب می‌شود؛ آیکون maskable برای اندروید دارد.
 - **به‌روزرسانی سریع** - صفحهٔ اصلی با راهبرد «اول شبکه، بعد کش» بارگذاری می‌شود؛ نسخهٔ جدید از اولین رفرش دیده می‌شود و در حالت آفلاین از کش استفاده می‌شود.
@@ -261,7 +261,7 @@
 toolbox/
 ├── index.html                         ← تمام اپلیکیشن (تک‌فایل)
 ├── iran.html                          ← صفحه منابع اینترنت ایران
-├── sw.js                              ← Service Worker (آفلاین، نسخه toolbox-v11.1)
+├── sw.js                              ← Service Worker (آفلاین، نسخه toolbox-v11.6)
 ├── manifest.json                      ← تنظیمات PWA (بدون وابستگی به دامنه)
 ├── scripts/                           ← اسکریپت‌های سمت سرور (Python)
 │   ├── api_proxy.py                   ← پروکسی واحد درخواست‌های خارجی (پورت ۸۰۸۵)؛ مسیرها (هواشناسی، زلزله، ترجمه، تصویر، رهگیری پست)
@@ -320,7 +320,6 @@ toolbox/
 | [function-plot](https://github.com/mauriciopoppe/function-plot) | رسم نمودار توابع | `static/lib/function-plot.js` |
 | [jsQR](https://github.com/cozmo/jsQR) | خواندن QR | `static/lib/jsQR.min.js` |
 | [qr-code-styling](https://github.com/kozakdenys/qr-code-styling) | ساخت و استایل QR | `static/lib/qr-code-styling.js` |
-| [browser-image-compression](https://github.com/Donaldcwl/browser-image-compression) | فشرده‌سازی تصویر | `static/lib/browser-image-compression.js` |
 | [mozjpeg (wasm)](https://github.com/mozilla/mozjpeg) | فشرده‌سازی JPEG با کیفیت بالا | `static/lib/mozjpeg_enc.js`, `mozjpeg_enc.wasm` |
 | [UPNG.js](https://github.com/photopea/UPNG.js) | بهینه‌سازی PNG | `static/lib/UPNG.js` |
 | [Scanic](https://github.com/marquaye/scanic) (MIT) | تشخیص خودکار لبه‌های سند در «اسکن سند» (WASM داخلی، حدود ۱۲۰ کیلوبایت) | `static/lib/scanic.mjs` |
@@ -366,13 +365,13 @@ npx serve .                      # Node.js
 ## 🔄 به‌روزرسانی اپ
 
 ۱. تغییرات را مستقیماً در `index.html` / `static/` اعمال کنید.
-۲. شمارهٔ کش را در `sw.js` افزایش دهید (فعلی: `toolbox-v11.1`) تا فایل‌های قدیمی حذف شوند:
+۲. شمارهٔ کش را در `sw.js` افزایش دهید (فعلی: `toolbox-v11.6`) تا فایل‌های قدیمی حذف شوند:
 
 ```js
-const CACHE_VERSION = 'toolbox-v11.1';   // → 'toolbox-v12.0'
+const CACHE_VERSION = 'toolbox-v11.6';   // → 'toolbox-v12.0'
 ```
 
-۳. اگر فایل جدیدی (مثلاً آیکون یا کتابخانه) برای حالت آفلاین لازم است، آن را به `SHELL_URLS` اضافه کنید.
+۳. فایل‌های لازم برای نخستین اجرای آفلاین را به `SHELL_URLS` اضافه کنید. نشانی‌های نسخه‌دار CSS و JS در `index.html` و `sw.js` باید دقیقاً یکسان باشند. پس از تغییر تعداد فایل‌ها، `SHELL_N` را در `index.html` به‌روز کنید.
 ۴. فایل‌ها را روی سرور بگذارید. صفحهٔ اصلی «اول شبکه» بارگذاری می‌شود، پس کاربران آنلاین نسخهٔ جدید را در اولین رفرش می‌بینند.
 
 اگر بعد از استقرار نسخهٔ قدیمی دیده شد: DevTools → Application → Service Workers → Unregister و Clear site data، سپس Hard Reload.

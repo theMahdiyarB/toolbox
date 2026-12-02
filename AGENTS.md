@@ -5,10 +5,10 @@
 
 ## 1. What this is
 
-**جعبه‌ابزار آفلاین (Offline Toolbox)** — a Persian-first, RTL, installable PWA with ~137 small tools (calculators, text/dev utilities, file tools, Iranian-specific data tools, games). Live at https://mahdiyar.info. Version **11.0** (service-worker cache `toolbox-v11.0`). It also has a full **English UI** (runtime-translated).
+**جعبه‌ابزار آفلاین (Offline Toolbox)** — a Persian-first, RTL, installable PWA with ~137 small tools (calculators, text/dev utilities, file tools, Iranian-specific data tools, games). Live at https://mahdiyar.info. Version **11.6** (service-worker cache `toolbox-v11.6`). It also has a full **English UI** (runtime-translated).
 
 Hard product constraints (never violate):
-- **Offline-first.** After first visit everything except the "online" tools works without internet.
+- **Offline-first.** The app shell and core tools work offline after the first visit. Large optional assets such as background-removal models, full poem texts, and metro PDFs are cached when first downloaded in the current cache version. Online tools require a connection.
 - **Self-hosted, no CDN.** Every library is a local file in `static/lib/`. No external scripts, fonts, or icons at runtime.
 - **Privacy.** Offline tools process data in the browser only. Only online tools talk to the network, and only through our own proxy.
 - **No framework, no npm at runtime.** Vanilla JS, one big HTML file.
@@ -22,10 +22,10 @@ Stack: static `index.html` + `static/{main.css,tools.css,icons.css,main.js}`; `s
 ```
 index.html            the whole app (~2.8 MB): markup, per-tool templates, scripts, translation dictionary
 iran.html             standalone page: Iranian internet resources (separate from the SPA)
-sw.js                 service worker (cache toolbox-v11.1, network-first navigations)
+sw.js                 service worker (cache toolbox-v11.6, network-first app navigations)
 manifest.json         PWA manifest (relative URLs, maskable icon)
 scripts/              server-side: api_proxy.py, ai_service.py (TTS/OCR/STT), bale_bot.py, parse_logs.py, tests/
-static/lib/           vendored libs: math.js, function-plot, jsQR, qr-code-styling, browser-image-compression,
+static/lib/           vendored libs: math.js, function-plot, jsQR, qr-code-styling,
                       mozjpeg wasm, UPNG, fflate, heic2any, pdf-lib, pdf.js, background-removal + ONNX runtime
 static/poems/<poet>/  Ganjoor EPUB data (structure.json per poet)
 static/holidays/      Jalali holiday JSON per year (1390–1420)
@@ -39,7 +39,7 @@ The project ships exactly what is in the repo: edit `index.html` and the files i
 - Make **small, exact replacements** (find a unique anchor, replace it); never regenerate or reformat the whole file. It is ~2.8 MB — read only the part you need (grep for ids/function names first).
 - Keep every change self-contained and re-runnable-safe: don't leave half-applied edits; check that an anchor occurs exactly once before replacing.
 - After editing, verify: (1) syntax-check every inline `<script>` (`node --check` on the extracted code; the `type="module"` ones are fine to skip); (2) load the page in Playwright (Chromium is installed) in **fa and en** and look for `pageerror`; (3) screenshot anything visual.
-- Stylesheets referenced from `index.html` carry a `?v=<hash>` cache-buster — if you change a CSS file, update the hash/number so browsers refetch.
+- When changing a versioned stylesheet or script, keep its full `?v=<hash>` URL in `index.html` and `SHELL_URLS` identical. Update `SHELL_N` in `index.html` when the number of precache entries changes.
 
 ## 4. Anatomy of `index.html`
 
@@ -81,7 +81,7 @@ How it works (all inlined in `index.html`):
 
 - **Metro (`tm2`, inline in `index.html`)**: data blob `tb-metro-data` (stations `[en, fa, lat, lon, address, id, lines, …]`, `ln` lines with main list `m` and branches `b`, `ed` edges, `sv` timetable services), four cities (Tehran, Shiraz, Isfahan, Mashhad). Dijkstra over (station,line) states with transfer penalty (`mode` fast/fewest); legs rendered by `renderLeg`; `dirTerm(leg)` computes the terminal station in the travel direction and shows «به سمت X» at the start and at every line change. Station names are bilingual in the data (EN is free).
 - **Scan tab (`pdftool` → `sc`)**: pages hold the original File + corner points; only the current page keeps decoded canvases (others are released; warped result kept as a JPEG blob). Auto-detect = `scanDocument(canvas,{mode:'detect'})` from `static/lib/scanic.mjs` (lazy `import()`, MIT, WASM inlined); our own homography + bilinear warp; filters are plain Canvas code (levels stretch, background-division “magic colour” for shadow removal, Otsu B&W). Output goes through `TBX.compress` → pdf-lib and `saved('scp', …)`.
-- **Image/PDF tools**: `imgtool` (editor + batch, mozjpeg/UPNG/browser-image-compression, HEIC), `pdftool` (pdf-lib + pdf.js: merge/split/organize/compress/extract/security/edit; helper `saved(id, bytes, orig, name)`), all outputs go through `TBX.dlAs`.
+- **Image/PDF tools**: `imgtool` (editor + batch, mozjpeg/UPNG, HEIC), `pdftool` (pdf-lib + pdf.js: merge/split/organize/compress/extract/security/edit; helper `saved(id, bytes, orig, name)`), all outputs go through `TBX.dlAs`.
 - **Doc suite / résumé / payroll / expenses**: inline in `index.html`; PDF/Word/print export, data in localStorage.
 - **Weather / earthquake / prices / movies / translate / post-tracking**: all go through the proxy. Earthquake data = IRSC via Bale channel (cached to `earthquakes.json` by cron) + EMSC.
 - **Server AI tools** (`scripts/ai_service.py`): Tesseract OCR, faster-whisper STT, Piper TTS; online-only.
@@ -95,7 +95,7 @@ Deploy checklist: upload `index.html`, `static/*`, `sw.js`, `manifest.json`, `ap
 
 ## 10. Service worker & manifest
 
-- Shell files pre-cached from `SHELL_URLS` (add new static files there). Navigations: **network-first (4 s timeout) → cache**, fresh copy stored as `/index.html`. Other same-origin GETs: stale-while-revalidate; `/maps/` and `*.pdf`: cache-first. Old caches are deleted on activate; clients get `SW_UPDATED`.
+- The first visit precaches `SHELL_URLS` with exact URL matching, including query strings. App navigations are network-first (4 s timeout) with `/index.html` as the cached fallback. The Iran directory serves its cached page first and refreshes it in the background. Other same-origin GETs use stale-while-revalidate, with cache-first for `/maps/` and `*.pdf`. An uncached offline asset request returns HTTP 503 with a JSON error. Activation deletes old caches and sends `SW_UPDATED`.
 - If a user "does not see changes": it is almost always the SW cache (bump version; DevTools → Unregister + Clear site data).
 - `manifest.json`: relative `id/start_url/scope`, icons `favicon.png` (192), `icon-512.png`, `icon-maskable-512.jpg` (maskable), shortcuts use `#calc #jcal #qr #emergency`.
 

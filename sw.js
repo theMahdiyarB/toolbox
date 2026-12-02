@@ -1,12 +1,13 @@
 // ============================================================
 //  Service Worker — جعبه‌ابزار آفلاین
 //  Strategies:
-//    - App shell (HTML/CSS/JS/fonts): Stale-While-Revalidate
-//    - Static assets (images, maps): Cache-First
+//    - App navigations: Network-First, with cached HTML fallback
+//    - Iran directory and most local assets: Stale-While-Revalidate
+//    - Large on-demand downloads: Cache-First
 //    - External/opaque requests: Network-only (skip)
 // ============================================================
 
-const CACHE_VERSION = 'toolbox-v11.5';
+const CACHE_VERSION = 'toolbox-v11.6';
 const CACHE_SHELL   = CACHE_VERSION + '-shell';
 const CACHE_ASSETS  = CACHE_VERSION + '-assets';
 
@@ -18,18 +19,33 @@ const SHELL_URLS = [
   '/index.html',
   '/iran.html',
   '/manifest.json',
+  // Match index.html's versioned URLs and iran.html's unversioned URLs.
+  '/static/main.css?v=f4c40519',
+  '/static/tools.css?v=b793e638',
+  '/static/icons.css?v=0b4af54b',
+  '/static/main.js?v=9253c4ba',
   '/static/main.css',
-  '/static/tools.css',
   '/static/icons.css',
   '/static/main.js',
   '/static/favicon.png',
   '/static/icon-512.png',
+  '/static/icon-maskable-512.jpg',
   '/static/Vazirmatn-VF.ttf',
+  '/static/mah.png',
   '/static/constitution.json',
   '/static/constitution-us.json',
+  '/static/emoticon_dict.json',
+  '/static/pasban.json',
+  '/static/world.svg',
+  ...Array.from({ length: 31 }, (_, i) => '/static/holidays/' + (1390 + i) + '.json'),
+  '/static/maps/tehran-metro.jpg',
+  '/static/maps/shiraz-metro.jpg',
+  '/static/maps/isfahan-metro.jpg',
+  '/static/maps/mashhad-metro.jpg',
+  '/static/maps/tehran-metro-stations.json',
   '/static/lib/jsQR.min.js',
   '/static/lib/qr-code-styling.js',
-  '/static/lib/browser-image-compression.js',
+  '/static/lib/heic2any.min.js',
   '/static/lib/pdf.mjs',
   '/static/lib/pdf.worker.mjs',
   '/static/lib/pdf-lib.min.js',
@@ -62,13 +78,16 @@ const SHELL_URLS = [
 // ── Install: cache app shell (resilient — one missing file won't abort) ───────
 self.addEventListener('install', function(event) {
   event.waitUntil(
-    caches.open(CACHE_SHELL).then(function(cache) {
-      var results = SHELL_URLS.map(function(url) {
-        return cache.add(url).catch(function(err) {
-          console.warn('[SW] Failed to cache:', url, err);
-        });
-      });
-      return Promise.all(results);
+    caches.open(CACHE_SHELL).then(async function(cache) {
+      // Bound the concurrent downloads to stay within browser request limits.
+      var batchSize = 8;
+      for (var start = 0; start < SHELL_URLS.length; start += batchSize) {
+        await Promise.all(SHELL_URLS.slice(start, start + batchSize).map(function(url) {
+          return cache.add(url).catch(function(err) {
+            console.warn('[SW] Failed to cache:', url, err);
+          });
+        }));
+      }
     }).then(function() {
       console.log('[SW] Install complete');
       return self.skipWaiting();
@@ -180,8 +199,15 @@ self.addEventListener('fetch', function(event) {
   }
 
   // All other same-origin requests: Stale-While-Revalidate
-  event.respondWith(staleWhileRevalidate(event.request, CACHE_SHELL));
+  event.respondWith(staleWhileRevalidate(event, CACHE_SHELL));
 });
+
+function offlineAsset(request) {
+  return new Response(JSON.stringify({ error: 'offline', url: request.url }), {
+    status: 503,
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
 
 // ── Strategy: Cache-First ─────────────────────────────────────────────────────
 function cacheFirst(request, cacheName) {
@@ -192,30 +218,34 @@ function cacheFirst(request, cacheName) {
         if (response && response.ok) cache.put(request, response.clone());
         return response;
       }).catch(function() {
-        return new Response(JSON.stringify({ error: 'offline', url: request.url }),
-          { status: 503, headers: { 'Content-Type': 'application/json' } });
+        return offlineAsset(request);
       });
     });
   });
 }
 
 // ── Strategy: Stale-While-Revalidate ─────────────────────────────────────────
-function staleWhileRevalidate(request, cacheName) {
-  return caches.open(cacheName).then(function(cache) {
-    return cache.match(request).then(function(cached) {
-      var fetchPromise = fetch(request).then(function(response) {
-        if (response && response.ok && response.type !== 'opaque') {
-          cache.put(request, response.clone());
-        }
-        return response;
-      }).catch(function() { return null; });
-
-      if (cached) return cached;
-      return fetchPromise.then(function(r) {
-        if (r) return r;
-        return caches.match('/index.html', { cacheName: CACHE_SHELL })
-          .then(function(c) { return c || new Response('آفلاین', { status: 503 }); });
-      });
+function staleWhileRevalidate(event, cacheName) {
+  var request = event.request;
+  var cachePromise = caches.open(cacheName).catch(function() { return null; });
+  var network = fetch(request).then(function(response) {
+    var write = Promise.resolve();
+    if (response.ok && response.type !== 'opaque') {
+      var copy = response.clone();
+      write = cachePromise.then(function(cache) {
+        return cache && cache.put(request, copy);
+      }).catch(function() {});
+    }
+    return { response: response, write: write };
+  }).catch(function() {
+    return { response: offlineAsset(request) };
+  });
+  event.waitUntil(network.then(function(result) { return result.write; }));
+  return cachePromise.then(function(cache) {
+    return cache && cache.match(request);
+  }).catch(function() { return null; }).then(function(cached) {
+    return cached || network.then(function(result) {
+      return result.response;
     });
   });
 }
