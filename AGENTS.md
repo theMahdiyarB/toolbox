@@ -68,14 +68,16 @@ The project ships exactly what is in the repo: edit `index.html` and the files i
 
 Goal: in EN mode **zero Persian characters** are visible (text, placeholders, titles, aria-labels, option text, dynamically created UI).
 
-How it works (all inlined in `index.html`):
+The translation engine and locale registry are in `index.html`. The dictionaries live in `static/locales/`.
 - `window.UI_KEYS` — ~8,260 fa→en entries. `translateText` = whitespace-tolerant exact lookup → per-run fallback `trRun` (greedy longest phrase, digit-normalised keys, trailing punctuation peeled) → `latin()` (Persian digits/punctuation → Latin).
 - A `MutationObserver` re-translates added nodes and changed attributes; originals are restored when switching back to FA. `attrPass/attrRestore` cover `placeholder/title/aria-label/alt`, button values, textarea defaults, `option` text (value kept).
 - `window.tbLang()` / `window.tbSetLang('fa'|'en')`; stored in `localStorage['maddy-lang']`.
 - Five FA-only tools are hidden in EN: `diwan, constitution, pasban, kbfix, textfix` (the `FA` list in the small script near the end of `index.html`, plus a CSS rule hiding their cards; the guard wraps `showTool`).
-- Translation data: the dictionary object `window.UI_KEYS = {"فارسی": "English", …}` inside `index.html` (one very long line; edit it with an exact-match replacement, keep the JSON/JS valid). Station, country, province and weather-station names also come from the tools' own data (bilingual).
+- English messages are in `static/locales/en.js`, a local script calling `tbRegisterLocale`. Persian strings are the source keys. Station, country, province and weather-station names also come from the tools' own bilingual data.
 
-**When you add or change any Persian UI string**: add its English to `UI_KEYS`, then switch to EN in a browser (Playwright script or by hand), open the tool, exercise it, and confirm no Persian remains — scan text nodes and the attributes `placeholder/title/aria-label/alt` for `[\u0600-\u06FF]`. Persian-only external data (Ganjoor poems, unknown IRSC place names) is the accepted exception. English must read naturally (e.g. «مهر» = Mehr, not "stamp"; context matters).
+**When you add or change any Persian UI string**: add its English to `static/locales/en.js`, then switch to EN in a browser (Playwright script or by hand), open the tool, exercise it, and confirm no Persian remains — scan text nodes and the attributes `placeholder/title/aria-label/alt` for `[\u0600-\u06FF]`. Persian-only external data (Ganjoor poems, unknown IRSC place names) is the accepted exception. English must read naturally (e.g. «مهر» = Mehr, not "stamp"; context matters).
+
+To add another language, put its Persian-keyed dictionary in `static/locales/<code>.js` and register it with `tbRegisterLocale`. Add its direction, title, description, and versioned script URL to `locales` in `index.html`. Include that URL in `SHELL_URLS`, update `SHELL_N`, and verify tool-specific language rules and offline switching. Locale packs use classic scripts so they also work when opening the app as a local file.
 
 ## 8. Notable subsystems
 
