@@ -35,7 +35,7 @@
     <link rel="stylesheet" href="static/icons.css?v=0b4af54b" />
     <link rel="stylesheet" href="static/tools.css?v=b793e638" />
     <script>try{var c=localStorage.getItem('tb-dyn-css');if(c){var s=document.createElement('style');s.id='tb-dyn';s.textContent=c;document.head.appendChild(s)}if(localStorage.getItem('tb-rail')==='expanded')document.documentElement.setAttribute('data-rail','expanded')}catch(e){}</script>
-    <script src="static/main.js?v=54fd10bb"></script>
+    <script src="static/main.js?v=13ee7d38"></script>
     <script>
       // Only load Bale SDK if running in Bale miniapp
       if (/^(?:bale\.ai|tapi\.bale\.ai)$/i.test(window.location.hostname)) {
@@ -264,7 +264,7 @@ String.prototype.tbl=function(){return window.tbNorm(this)};</script></head>
 </nav>
 
       <div class="page-wrapper">
-<header class="tb-appbar is-sticky"><div class="tb-appbar__lead"><button type="button" class="ib" data-back aria-label="بازگشت"><span class="ms" data-i="arrow_forward" aria-hidden="true"></span></button><div class="tb-appbar__title" id="tb-appbar-title">جعبه‌ابزار آفلاین</div></div><div class="tb-appbar__search"></div><div class="tb-appbar__actions"><button type="button" class="ib tb-lang" data-act="lang" aria-label="زبان / Language" title="فارسی / English"><span class="tb-lang__t" aria-hidden="true">EN</span></button><button type="button" class="ib" data-act="theme" aria-label="تغییر پوسته"><span class="ms" data-i="dark_mode" aria-hidden="true"></span></button><button type="button" class="ib" data-act="look" aria-label="ظاهر و رنگ"><span class="ms" data-i="palette" aria-hidden="true"></span></button></div></header>
+<header class="tb-appbar is-sticky"><div class="tb-appbar__lead"><button type="button" class="ib" data-back aria-label="بازگشت"><span class="ms" data-i="arrow_forward" aria-hidden="true"></span></button><img class="tb-appbar__app-icon" src="static/favicon.png" width="24" height="24" alt=""><div class="tb-appbar__title" id="tb-appbar-title">جعبه‌ابزار آفلاین</div></div><div class="tb-appbar__search"></div><div class="tb-appbar__actions"><button type="button" class="ib tb-header-search" aria-label="جستجو" title="جستجو" aria-haspopup="dialog"><span class="ms" data-i="search" aria-hidden="true"></span></button><button type="button" class="ib tb-lang" data-act="lang" aria-label="زبان / Language" title="فارسی / English"><span class="tb-lang__t" aria-hidden="true">EN</span></button><button type="button" class="ib" data-act="theme" aria-label="تغییر پوسته"><span class="ms" data-i="dark_mode" aria-hidden="true"></span></button><button type="button" class="ib" data-act="look" aria-label="ظاهر و رنگ"><span class="ms" data-i="palette" aria-hidden="true"></span></button></div></header>
 
       <!-- Back FAB: shown when inside a tool -->
       <button id="back-tool-fab" onclick="showTool('home')" aria-label="بازگشت به خانه">
@@ -590,7 +590,7 @@ String.prototype.tbl=function(){return window.tbNorm(this)};</script></head>
               </div>
               
               <div class="share-card" style="background: color-mix(in srgb, var(--m3-primary) 7%, var(--m3-surface-container-low))">
-                <div class="share-card__icon"><span class="ms" data-i="wifi_off" aria-hidden="true"></span></div>
+                <div class="share-card__icon ms" data-i="wifi_off" aria-hidden="true"></div>
                 <div class="share-card__title">آفلاین</div>
                 <div class="share-card__desc">با نصب PWA، اکثر ابزارها بدون اینترنت کار می‌کنند</div>
               </div>
@@ -6616,7 +6616,7 @@ String.prototype.tbl=function(){return window.tbNorm(this)};</script></head>
     <footer class="footer">
       <div class="container footer-inner">
         <span class="body-medium footer-muted">
-          ℹ️ نسخه 12.6 - ۱۴۰۵/۰۹/۱۲
+          ℹ️ نسخه 12.9 - ۱۴۰۵/۰۹/۱۲
         </span>
         <span class="body-medium footer-muted">
           By <a href="https://github.com/themahdiyarb/toolbox" target="_blank" rel="noopener">theMahdiyarB</a>
@@ -31846,6 +31846,22 @@ Object.assign(window.UI_KEYS, {
 .tb-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem;color:var(--m3-on-surface-variant);margin:4px 4px 14px}.tb-legend .link-card__net{position:static;width:22px;height:22px}
 .flyout-item__net{--ms:1rem;margin-inline-start:auto;color:var(--m3-tertiary);flex:none}.flyout-item{align-items:center}</style><script>(function(){function sync(){document.querySelectorAll('#rail-items [data-cat^="sec-"],#bottom-nav [data-cat^="sec-"]').forEach(function(b){var id=b.dataset.cat;if(id==='sec-share')return;var sec=document.getElementById(id);if(!sec)return;var any=[].some.call(sec.querySelectorAll('.link-card'),function(c){return window.tbSearch.allowed(c)});sec.style.display=any?'':'none';b.style.display=any?'':'none';});}
 document.addEventListener('DOMContentLoaded',function(){sync();new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});});window.addEventListener('load',sync);})();</script><style id="tb-ux-css">
+.tb-appbar .tb-header-search,.tb-appbar__app-icon{display:none}
+@media (max-width:839.98px){
+  .home-searchbar{display:none}
+  .tb-appbar__actions{flex:none;align-items:center}
+  .tb-appbar .tb-header-search{display:inline-grid;--ms:1.25rem;border-radius:var(--m3-shape-full,999px);background:var(--m3-secondary-container);color:var(--m3-on-secondary-container)}
+  .tb-appbar:not(.is-tool) .tb-appbar__app-icon{display:block;flex:none;border-radius:var(--m3-shape-xs,4px)}
+  .tb-appbar:not(.scrolled):not(.is-tool) .tb-appbar__app-icon{visibility:hidden}
+  .tb-appbar__title{font-size:calc(1.375rem - 2pt)}
+}
+@media (max-width:359.98px){
+  .tb-appbar{padding-inline:8px}
+  .tb-appbar__actions{gap:2px}
+  .tb-appbar__actions .ib{inline-size:36px;min-inline-size:36px}
+  .tb-appbar__app-icon{inline-size:20px;block-size:20px}
+  .tb-appbar__title{padding-inline:0}
+}
 [data-tb-upload]{min-block-size:132px;padding:16px;box-sizing:border-box;cursor:pointer}
 [data-tb-upload]:focus-visible{outline:2px solid var(--m3-primary);outline-offset:3px}
 [data-tb-upload].drag-over{outline:2px solid var(--m3-primary);outline-offset:-2px;background:var(--m3-secondary-container)}
@@ -31892,7 +31908,11 @@ document.addEventListener('DOMContentLoaded',function(){sync();new MutationObser
 .tb-chipbar{display:none}
 @media (max-width:599.98px){.tb-chipbar{display:flex;position:sticky;top:var(--appbar-h,64px);z-index:30;gap:8px;overflow-x:auto;padding:8px 12px;margin:0 -12px 8px;background:var(--m3-surface);scrollbar-width:none}.tb-chipbar::-webkit-scrollbar{display:none}#home.is-searching .tb-chipbar{display:none}}
 .tb-chip{flex:none;display:inline-flex;align-items:center;gap:6px;padding:0 14px;height:40px;border-radius:20px;border:1px solid var(--m3-outline-variant);background:var(--m3-surface-container-low);color:var(--m3-on-surface);font:inherit;font-size:.82rem;cursor:pointer}
-.tb-chip.on{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);border-color:transparent;font-weight:700}
+.tb-chip{font-weight:600}
+.tb-chip .tb-category-icon{--ms:1.125rem;display:grid;place-items:center;inline-size:var(--ms);block-size:var(--ms);flex:none;line-height:1}
+.tb-chip .tb-category-icon .ms{--ms:1.125rem;inline-size:var(--ms);block-size:var(--ms)}
+.tb-chip__label{line-height:1.25}
+.tb-chip.on{background:var(--m3-secondary-container);color:var(--m3-on-secondary-container);border-color:transparent}
 .bottom-navigation-bar .bottom-nav-item{flex:1 1 0;min-width:0}
 .tb-sheet{position:fixed;inset:0;z-index:10001;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
 .tb-sheet__box{width:min(520px,100%);max-height:80vh;overflow:auto;background:var(--m3-surface-container-high,#fff);color:var(--m3-on-surface);border-radius:28px 28px 0 0;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 32px rgba(0,0,0,.25);animation:tbup .22s cubic-bezier(.2,0,0,1)}
@@ -31954,7 +31974,7 @@ var FA9=function(n){return String(n).replace(/\d/g,function(c){return '۰۱۲۳�
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var RC=window.RAIL_CATS||{},CATS=Object.keys(RC).filter(function(k){return k!=='sec-share'});
 var hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
-window.TB_VERSION='12.6';var SHELL_N=87;
+window.TB_VERSION='12.9';var SHELL_N=87;
 
 /* ── search normalisation (length-preserving so highlighting still lines up) ── */
 window.tbNorm=function(s){return String(s).toLowerCase().replace(/[٠-٩]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1632+48)}).replace(/[۰-۹]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1776+48)}).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ةۀ]/g,'ه').replace(/[أإآ]/g,'ا').replace(/[‌‍]/g,' ')};
@@ -31978,13 +31998,13 @@ var rail=$('#rail-items');if(rail)rail.addEventListener('click',function(e){var 
 /* ── sticky category chips (phones) ── */
 var bar=null,first=d.getElementById(CATS[0]);
 if(first){bar=d.createElement('div');bar.className='tb-chipbar';bar.setAttribute('role','navigation');bar.setAttribute('aria-label','دسته‌بندی‌ها');
-bar.innerHTML=CATS.map(function(k){var ri=$('#rail-items [data-cat="'+k+'"]'),lb=ri?ri.getAttribute('data-cat-label'):RC[k].label;return '<button type="button" class="tb-chip" data-c="'+k+'"><span aria-hidden="true">'+RC[k].icon+'</span><span>'+lb+'</span></button>'}).join('');
+bar.innerHTML=CATS.map(function(k){var ri=$('#rail-items [data-cat="'+k+'"]'),lb=ri?ri.getAttribute('data-cat-label'):RC[k].label;return '<button type="button" class="tb-chip" data-c="'+k+'"><span class="tb-category-icon" aria-hidden="true">'+RC[k].icon+'</span><span class="tb-chip__label">'+lb+'</span></button>'}).join('');
 first.before(bar);bar.addEventListener('click',function(e){var b=e.target.closest('[data-c]');if(b)go(b.dataset.c)})}
 
 /* ── scroll-spy ── */
 var last='',secs=CATS.map(function(k){return d.getElementById(k)}).filter(Boolean),tick=0;
 function mark(cur){$$('#rail-items .rail-item').forEach(function(r){r.classList.toggle('active',r.dataset.cat===cur)});if(bar)$$('.tb-chip',bar).forEach(function(c){var on=c.dataset.c===cur;c.classList.toggle('on',on);if(on)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')});
- var ch=bar&&$('.tb-chip.on',bar);if(ch&&bar.scrollWidth>bar.clientWidth){var l=ch.offsetLeft-(bar.clientWidth-ch.offsetWidth)/2;if(Math.abs(bar.scrollLeft-l)>4)bar.scrollTo({left:l,behavior:'smooth'})}}
+ var ch=bar&&$('.tb-chip.on',bar);if(ch&&bar.scrollWidth>bar.clientWidth){var bounds=bar.getBoundingClientRect(),chip=ch.getBoundingClientRect();var offset=(chip.left+chip.right-bounds.left-bounds.right)/2;if(Math.abs(offset)>4)bar.scrollBy({left:offset,behavior:'smooth'})}}
 function spy(){tick=0;var h=$('#home');if(!h||h.offsetParent===null)return;var line=(parseInt(getComputedStyle(H).getPropertyValue('--appbar-h'))||64)+90,cur='home';secs.forEach(function(s){if(s.offsetParent&&s.getBoundingClientRect().top<=line)cur=s.id});if(cur===last)return;last=cur;mark(cur)}
 d.addEventListener('scroll',function(){if(!tick)tick=requestAnimationFrame(spy)},{passive:true,capture:true});
 
@@ -32020,7 +32040,7 @@ function openSheet(title,html,onClick){
 function cardOf(id){return $('.link-card[onclick*="\''+id+'\'"]')}
 function toolRow(id){var c=cardOf(id);if(!c)return '';var ic=$('.link-card__icon',c),nm=$('.link-card__name',c),net=c.hasAttribute('data-net')||$('.link-card__net',c);return '<button type="button" class="tb-li" data-tool="'+id+'"><span class="tb-li__i">'+(ic?ic.innerHTML:'')+'</span><span class="tb-li__n">'+esc(nm?nm.textContent:id)+'</span>'+(net?'<span class="ms tb-li__net" data-i="wifi" aria-hidden="true"></span>':'')+'</button>'}
 function jl(k){try{var v=JSON.parse(ls.get(k)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
-function sheetCats(){var h='<div class="tb-cgrid">'+CATS.concat(['sec-share']).map(function(k){var s=d.getElementById(k),n=s?$$('.link-card,.share-card',s).filter(function(c){return c.classList.contains('share-card')||tbSearch.allowed(c)}).length:0;if(!s||!n)return '';return '<button type="button" class="tb-cat" data-go="'+k+'"><span class="tb-cat__i">'+RC[k].icon+'</span><span class="tb-cat__l">'+esc(RC[k].label)+'</span><span class="tb-cat__n">'+FA9(n)+'</span></button>'}).join('')+'</div>';openSheet('دسته‌بندی‌ها',h,function(e){var b=e.target.closest('[data-go]');if(b){closeSheet(true);go(b.dataset.go)}})}
+function sheetCats(){var h='<div class="tb-cgrid">'+CATS.concat(['sec-share']).map(function(k){var s=d.getElementById(k),n=s?$$('.link-card,.share-card',s).filter(function(c){return c.classList.contains('share-card')||tbSearch.allowed(c)}).length:0;if(!s||!n)return '';return '<button type="button" class="tb-cat" data-go="'+k+'"><span class="tb-cat__i tb-category-icon" aria-hidden="true">'+RC[k].icon+'</span><span class="tb-cat__l">'+esc(RC[k].label)+'</span><span class="tb-cat__n">'+FA9(n)+'</span></button>'}).join('')+'</div>';openSheet('دسته‌بندی‌ها',h,function(e){var b=e.target.closest('[data-go]');if(b){closeSheet(true);go(b.dataset.go)}})}
 function sheetFavs(){var eligible=id=>{var card=cardOf(id);return card&&tbSearch.allowed(card)};var f=jl('tb-favs').filter(eligible),r=jl('tb-recent').filter(eligible).slice(0,8),h='';
  h+='<div class="tb-sh-h">⭐ علاقه‌مندی‌ها</div>'+(f.length?f.map(toolRow).join(''):'<div class="tb-sh-empty">هنوز ابزاری را ستاره‌دار نکرده‌اید. روی ⭐ کارت هر ابزار بزنید تا اینجا بیاید.</div>');
  if(r.length)h+='<div class="tb-sh-h">🕐 اخیراً استفاده‌شده</div>'+r.map(toolRow).join('');
@@ -32035,6 +32055,8 @@ function sheetMore(){var en=H.lang==='en',dk=ls.get('tb-digits')==='latin';
   else showTool(a)})}
 
 /* ── bottom bar: 5 fixed slots ── */
+var mobileSearch=$('.tb-header-search');
+if(mobileSearch)mobileSearch.addEventListener('click',function(){window.tbOpenSearch?.(mobileSearch)});
 var bn=$('#bottom-nav');
 if(bn){bn.innerHTML=[['home','🏠','خانه'],['search','🔍','جستجو'],['favs','⭐','علاقه‌مندی'],['cats','🗂️','دسته‌ها'],['more','⚙️','بیشتر']].map(function(x){return '<button type="button" class="bottom-nav-item'+(x[0]==='home'?' active':'')+'" data-bn="'+x[0]+'"><span class="bottom-nav-icon">'+x[1]+'</span><span class="bottom-nav-label">'+x[2]+'</span></button>'}).join('');
  bn.addEventListener('click',function(e){var b=e.target.closest('[data-bn]');if(!b)return;var a=b.dataset.bn;

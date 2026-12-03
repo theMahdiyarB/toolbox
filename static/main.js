@@ -1382,7 +1382,7 @@
       b =
         /^(?:\p{Regional_Indicator}{2}|[#*0-9]\uFE0F?\u20E3|\p{Extended_Pictographic})(?:\uFE0F|\u20E3|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/u,
       v =
-        ".info-card__emoji,.alert-emoji,.info-card__note>span:first-child,.rail-item-icon,.bottom-nav-icon,.link-card__icon,.link-card__emoji,.section-heading-icon,.dl-card__icon,.share-card__icon,.upload-zone__icon,.footer-logo,.search-empty__icon,.flyout-item__icon,#flyout-icon,.field__icon,.iran-cta__icon,.btn,.ib,.chip,.recent-chip,.iran-cta__chip,.menu__item,.fav-btn,.tbx-ib,.tool-title,.section__title,.section-heading h2,.tb-quick,.fab,.fab-menu__item,.search-empty__btn,.about-details>summary",
+        ".info-card__emoji,.alert-emoji,.info-card__note>span:first-child,.rail-item-icon,.bottom-nav-icon,.tb-category-icon,.link-card__icon,.link-card__emoji,.section-heading-icon,.dl-card__icon,.share-card__icon,.upload-zone__icon,.footer-logo,.search-empty__icon,.flyout-item__icon,#flyout-icon,.field__icon,.iran-cta__icon,.btn,.ib,.chip,.recent-chip,.iran-cta__chip,.menu__item,.fav-btn,.tbx-ib,.tool-title,.section__title,.section-heading h2,.tb-quick,.fab,.fab-menu__item,.search-empty__btn,.about-details>summary",
       g =
         '[data-keep],.ms,textarea,input,select,script,style,.emoji-grid,.tool-card[id*="emoji"],.tool-card[id*="mini"],.tool-card[id*="world"]',
       y = g.replace(".ms,", "");
@@ -1408,7 +1408,9 @@
                     ? (a = e.closest(".tool-card")) && u[a.id]
                     : e.matches(".rail-item-icon,.bottom-nav-icon")
                       ? (a = e.closest("[data-cat]")) && p[a.dataset.cat]
-                      : "flyout-icon" === e.id
+                      : e.matches(".tb-category-icon")
+                        ? (a = e.closest(".tb-chip,.tb-cat")) && p[a.dataset.c || a.dataset.go]
+                        : "flyout-icon" === e.id
                         ? (a = t.getElementById("flyout-title")) &&
                           m[a.textContent.trim()]
                         : null;
@@ -1952,7 +1954,7 @@
 
     function W(trigger) {
       if (!O && window.showTool && window.tbSearch) {
-        var n = s(".hero-search-bar")?.getBoundingClientRect(),
+        var n = (trigger?.matches(".tb-header-search") ? trigger : s(".hero-search-bar"))?.getBoundingClientRect(),
           d = trigger || t.activeElement,
           p = c("div");
         ((p.id = "tb-sv"),
@@ -1969,7 +1971,7 @@
           h = s(".sv-body", p),
           b = s("[data-sv=clear]", p);
         if (
-          n &&
+          n?.width && n.height &&
           m.animate &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches
         ) {
@@ -2020,7 +2022,7 @@
           }),
           _(),
           setTimeout(function () {
-            f.focus();
+            if (O === p) f.focus();
           }, 30));
       }
       function _() {
