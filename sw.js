@@ -7,7 +7,7 @@
 //    - External/opaque requests: Network-only (skip)
 // ============================================================
 
-const CACHE_VERSION = 'toolbox-v12.4';
+const CACHE_VERSION = 'toolbox-v12.6';
 const CACHE_SHELL   = CACHE_VERSION + '-shell';
 const CACHE_ASSETS  = CACHE_VERSION + '-assets';
 
@@ -20,7 +20,7 @@ const SHELL_URLS = [
   '/iran.html',
   '/manifest.json',
   // Match index.html's versioned URLs and iran.html's unversioned URLs.
-  '/static/main.css?v=f4c40519',
+  '/static/main.css?v=4886cc4b',
   '/static/tools.css?v=b793e638',
   '/static/icons.css?v=0b4af54b',
   '/static/main.js?v=54fd10bb',
