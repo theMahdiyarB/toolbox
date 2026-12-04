@@ -6616,7 +6616,7 @@ String.prototype.tbl=function(){return window.tbNorm(this)};</script></head>
     <footer class="footer">
       <div class="container footer-inner">
         <span class="body-medium footer-muted">
-          ℹ️ نسخه 13.0 - ۱۴۰۵/۰۹/۱۲
+          ℹ️ نسخه 13.1 - ۱۴۰۵/۰۹/۱۳
         </span>
         <span class="body-medium footer-muted">
           By <a href="https://github.com/themahdiyarb/toolbox" target="_blank" rel="noopener">theMahdiyarB</a>
@@ -13044,29 +13044,72 @@ self.onmessage=function(e){
 
       /* ═══════════ SPLIT ═══════════ */
       (() => {
-        let bytes = null, name = '', total = 0; const pr = TBX.prog($('[data-tp="s"]', root));
-        $('#ps-mode').onchange = e => { $('#ps-every').style.display = e.target.value === 'every' ? '' : 'none'; $('#ps-ranges').style.display = e.target.value === 'ranges' ? '' : 'none'; };
-        TBX.wireZone('ps', async fs => {
-          const f = fs[0]; if (!checkFile(f, 'ps')) return;
-          try { bytes = await bytesOf(f); name = f.name; const L = await TBX.pdflib(); total = (await L.PDFDocument.load(bytes)).getPageCount(); info('ps', `✅ ${f.name} — ${total} صفحه`); $('#ps-ws').style.display = ''; }
-          catch (e) { info('ps', ''); errBox('ps', e.message.includes('encrypted') ? 'این فایل رمزدار است — ابتدا در تب «امنیت» رمز را بردارید.' : e.message); }
+        let source = null, selection = 0;
+        const workspace = $('#ps-ws'), run = $('#ps-run'), input = $('#ps-f');
+        const pr = TBX.prog($('[data-tp="s"]', root));
+        $('#ps-mode').onchange = e => {
+          $('#ps-every').style.display = e.target.value === 'every' ? '' : 'none';
+          $('#ps-ranges').style.display = e.target.value === 'ranges' ? '' : 'none';
+        };
+        TBX.wireZone('ps', async files => {
+          if (run.disabled || !files.length) return;
+          const file = files[0], request = ++selection;
+          source = null;
+          workspace.style.display = 'none';
+          $('#ps-res').replaceChildren();
+          info('ps', '');
+          if (!checkFile(file, 'ps')) return;
+          try {
+            const L = await TBX.pdflib();
+            // Some encrypted PDFs open normally with an empty user password.
+            const pdf = await L.PDFDocument.load(await bytesOf(file), { password: '' });
+            if (request !== selection) return;
+            source = { pdf, name: file.name, total: pdf.getPageCount() };
+            info('ps', `✅ ${file.name} — ${source.total} صفحه`);
+            workspace.style.display = '';
+          } catch (e) {
+            if (request !== selection) return;
+            const needsPassword = e.message === 'NEEDS PASSWORD';
+            errBox('ps', needsPassword ? 'این فایل رمزدار است — ابتدا در تب «امنیت» رمز را بردارید.' : e.message);
+          }
         });
-        $('#ps-run').onclick = async () => { TBX.stop = false;
-          if (!bytes) return; errBox('ps', ''); const mode = $('#ps-mode').value; let groups = [];
+        run.onclick = async () => {
+          if (!source || run.disabled) return;
+          TBX.stop = false;
+          errBox('ps', '');
+          const { pdf, name, total } = source;
+          const mode = $('#ps-mode').value;
+          let groups = [];
+          run.disabled = input.disabled = true;
           try {
             if (mode === 'each') groups = Array.from({ length: total }, (_, i) => [i + 1]);
             else if (mode === 'every') { const n = Math.max(1, parseInt($('#ps-n').value) || 1); for (let i = 1; i <= total; i += n) groups.push(Array.from({ length: Math.min(n, total - i + 1) }, (_, k) => i + k)); }
             else groups = $('#ps-r').value.split(/[;؛\n]/).map(g=>g.trim()).filter(Boolean).map(g=>parseRange(g,total));
             if (!groups.length) return errBox('ps', 'بازه‌ی معتبری وارد نشده است');
-            const L = await TBX.pdflib(), src = await L.PDFDocument.load(bytes), files = []; let i = 0;
-            for (const g of groups) {
-              TBX.chk(); pr(++i / groups.length * 90, `بخش ${i} از ${groups.length}`); const out = await L.PDFDocument.create(); (await out.copyPages(src, g.map(n => n - 1))).forEach(p => out.addPage(p));
-              let r = await out.save({ useObjectStreams: true }); r = await finish('ps', r); files.push({ name: `${TBX.base(name)}-${g.length === 1 ? g[0] : g[0] + '-' + g[g.length - 1]}.pdf`, data: r }); await TBX.tick();
+            const L = await TBX.pdflib(), files = [];
+            for (const [index, pages] of groups.entries()) {
+              TBX.chk();
+              pr((index + 1) / groups.length * 90, `بخش ${index + 1} از ${groups.length}`);
+              const output = await L.PDFDocument.create();
+              const copied = await output.copyPages(pdf, pages.map(page => page - 1));
+              copied.forEach(page => output.addPage(page));
+              const data = await finish('ps', await output.save({ useObjectStreams: true }));
+              const suffix = pages.length === 1 ? pages[0] : pages[0] + '-' + pages[pages.length - 1];
+              files.push({ name: `${TBX.base(name)}-${suffix}.pdf`, data });
+              await TBX.tick();
             }
-            pr(null);
             if (files.length === 1) saved('ps', files[0].data, 0, files[0].name);
-            else { const z = await TBX.zip(files); $('#ps-res').innerHTML = `${files.length} فایل · <b>${fmt(z.size)}</b>`; TBX.dlAs(z, TBX.base(name) + '-split.zip'); }
-          } catch (e) { pr(null); errBox('ps', 'خطا: ' + (e.message || e)); }
+            else {
+              const zip = await TBX.zip(files);
+              $('#ps-res').innerHTML = `${files.length} فایل · <b>${fmt(zip.size)}</b>`;
+              TBX.dlAs(zip, TBX.base(name) + '-split.zip');
+            }
+          } catch (e) {
+            errBox('ps', 'خطا: ' + (e.message || e));
+          } finally {
+            pr(null);
+            run.disabled = input.disabled = false;
+          }
         };
       })();
 
@@ -31410,7 +31453,7 @@ var FA9=function(n){return String(n).replace(/\d/g,function(c){return '۰۱۲۳�
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var RC=window.RAIL_CATS||{},CATS=Object.keys(RC).filter(function(k){return k!=='sec-share'});
 var hadCtl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
-window.TB_VERSION='13.0';var SHELL_N=88;
+window.TB_VERSION='13.1';var SHELL_N=88;
 
 /* ── search normalisation (length-preserving so highlighting still lines up) ── */
 window.tbNorm=function(s){return String(s).toLowerCase().replace(/[٠-٩]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1632+48)}).replace(/[۰-۹]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-1776+48)}).replace(/ي/g,'ی').replace(/ك/g,'ک').replace(/[ةۀ]/g,'ه').replace(/[أإآ]/g,'ا').replace(/[‌‍]/g,' ')};
